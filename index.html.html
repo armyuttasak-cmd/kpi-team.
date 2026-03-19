@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>แผนการทำงานทีม KPI</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg1: #ffffff; --bg2: #f5f4f0; --bg3: #eeece8;
+  --txt1: #1a1a18; --txt2: #5f5e5a; --txt3: #88877f;
+  --bdr1: rgba(0,0,0,0.10); --bdr2: rgba(0,0,0,0.20);
+  --rad-md: 8px; --rad-lg: 12px; --rad-xl: 18px;
+  --blue: #185FA5; --blue-lt: #E6F1FB; --blue-dk: #0C447C;
+  --teal-lt: #E1F5EE; --teal-dk: #085041;
+  --amb-lt: #FAEEDA; --amb-dk: #633806;
+  --pur-lt: #EEEDFE; --pur-dk: #3C3489;
+  --cor-lt: #FAECE7; --cor-dk: #712B13;
+  --grn-lt: #EAF3DE; --grn-dk: #27500A;
+  --red: #E24B4A; --ora: #EF9F27; --grn: #3B6D11;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg1: #1e1e1c; --bg2: #282826; --bg3: #141412;
+    --txt1: #f0ede6; --txt2: #a0a09a; --txt3: #686660;
+    --bdr1: rgba(255,255,255,0.09); --bdr2: rgba(255,255,255,0.18);
+  }
+}
+body { font-family: 'Sarabun', system-ui, sans-serif; background: var(--bg3); color: var(--txt1); min-height: 100vh; }
+
+/* ── login screen ── */
+#login-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+}
+.login-card {
+  background: var(--bg1); border: 0.5px solid var(--bdr1); border-radius: var(--rad-xl);
+  padding: 2.5rem 2rem; width: 340px; text-align: center;
+}
+.login-card h1 { font-size: 18px; font-weight: 500; margin-bottom: 6px; }
+.login-card p { font-size: 13px; color: var(--txt2); margin-bottom: 1.5rem; }
+.login-card input {
+  width: 100%; padding: 10px 12px; border: 0.5px solid var(--bdr2);
+  border-radius: var(--rad-md); font-size: 14px; font-family: inherit;
+  background: var(--bg2); color: var(--txt1); margin-bottom: 12px;
+}
+.login-card select {
+  width: 100%; padding: 10px 12px; border: 0.5px solid var(--bdr2);
+  border-radius: var(--rad-md); font-size: 14px; font-family: inherit;
+  background: var(--bg2); color: var(--txt1); margin-bottom: 16px;
+}
+.btn-primary {
+  width: 100%; padding: 11px; background: var(--blue); color: #fff;
+  border: none; border-radius: var(--rad-md); font-size: 14px;
+  font-family: inherit; cursor: pointer;
+}
+.btn-primary:hover { opacity: 0.9; }
+.login-error { font-size: 12px; color: var(--red); margin-top: 8px; }
+
+/* ── main board ── */
+#main-screen { display: none; padding: 1.25rem; }
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-bottom: 1.25rem;
+}
+.top-bar-left h1 { font-size: 17px; font-weight: 500; }
+.top-bar-left .sub { font-size: 12px; color: var(--txt2); margin-top: 2px; }
+.top-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sync-badge {
+  font-size: 11px; padding: 4px 10px; border-radius: 20px;
+  background: var(--grn-lt); color: var(--grn-dk); display: flex; align-items: center; gap: 5px;
+}
+.sync-badge.syncing { background: var(--amb-lt); color: var(--amb-dk); }
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.online-avatars { display: flex; gap: -4px; }
+
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.filter-btn {
+  font-size: 12px; padding: 5px 13px; border-radius: 20px;
+  border: 0.5px solid var(--bdr2); background: transparent;
+  color: var(--txt2); cursor: pointer; font-family: inherit;
+}
+.filter-btn.active, .filter-btn:hover { background: var(--bg1); color: var(--txt1); }
+
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+.stat-card { background: var(--bg1); border: 0.5px solid var(--bdr1); border-radius: var(--rad-md); padding: 12px 14px; }
+.stat-label { font-size: 10px; color: var(--txt3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.stat-num { font-size: 22px; font-weight: 500; }
+.sn-blue { color: var(--blue); } .sn-amb { color: #BA7517; } .sn-grn { color: var(--grn); }
+
+.columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.col { background: var(--bg2); border-radius: var(--rad-lg); padding: 10px; min-height: 300px; }
+.col-hdr {
+  font-size: 10px; font-weight: 500; color: var(--txt2);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+}
+.col-hdr .badge {
+  font-size: 11px; background: var(--bg1); border: 0.5px solid var(--bdr1);
+  border-radius: 20px; padding: 1px 7px; color: var(--txt2);
+}
+
+.task-card {
+  background: var(--bg1); border: 0.5px solid var(--bdr1);
+  border-radius: var(--rad-md); padding: 10px; margin-bottom: 7px;
+  cursor: pointer; transition: border-color 0.15s;
+}
+.task-card:hover { border-color: var(--bdr2); }
+.task-title { font-size: 13px; font-weight: 500; line-height: 1.4; margin-bottom: 7px; }
+.task-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; }
+.t-blue { background: var(--blue-lt); color: var(--blue-dk); }
+.t-teal { background: var(--teal-lt); color: var(--teal-dk); }
+.t-amb  { background: var(--amb-lt);  color: var(--amb-dk);  }
+.t-pur  { background: var(--pur-lt);  color: var(--pur-dk);  }
+.t-cor  { background: var(--cor-lt);  color: var(--cor-dk);  }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.p-high { background: var(--red); } .p-mid { background: var(--ora); } .p-low { background: var(--grn); }
+.av { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; }
+.av-me { background: #378ADD; color: #fff; }
+.av-A  { background: #B5D4F4; color: var(--blue-dk); }
+.av-B  { background: #9FE1CB; color: var(--teal-dk); }
+.av-C  { background: #FAC775; color: var(--amb-dk);  }
+.av-D  { background: #F5C4B3; color: var(--cor-dk);  }
+.av-E  { background: #CECBF6; color: var(--pur-dk);  }
+.av-F  { background: #C0DD97; color: var(--grn-dk);  }
+.assignee { margin-left: auto; }
+.due-label { font-size: 11px; color: var(--txt3); margin-top: 5px; }
+.due-label.overdue { color: #A32D2D; }
+
+.add-btn {
+  width: 100%; padding: 7px; border: 0.5px dashed var(--bdr1);
+  border-radius: var(--rad-md); background: transparent; font-size: 12px;
+  color: var(--txt3); cursor: pointer; margin-top: 3px; font-family: inherit;
+}
+.add-btn:hover { background: var(--bg1); color: var(--txt2); border-style: solid; }
+
+/* ── modal ── */
+.modal-bg {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.38);
+  z-index: 200; align-items: center; justify-content: center;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--bg1); border: 0.5px solid var(--bdr1);
+  border-radius: var(--rad-lg); padding: 1.5rem; width: 380px; max-width: 95vw;
+}
+.modal h2 { font-size: 15px; font-weight: 500; margin-bottom: 1rem; }
+.modal label { font-size: 12px; color: var(--txt2); display: block; margin-bottom: 4px; }
+.modal input, .modal select {
+  width: 100%; margin-bottom: 11px; padding: 8px 10px; font-size: 13px;
+  font-family: inherit; border: 0.5px solid var(--bdr2);
+  border-radius: var(--rad-md); background: var(--bg2); color: var(--txt1);
+}
+.modal-actions { display: flex; gap: 8px; justify-content: space-between; margin-top: 4px; }
+.btn-del { background: transparent; border: 0.5px solid var(--red); padding: 7px 14px; border-radius: var(--rad-md); font-size: 13px; cursor: pointer; color: var(--red); font-family: inherit; }
+.btn-cancel { background: transparent; border: 0.5px solid var(--bdr2); padding: 7px 14px; border-radius: var(--rad-md); font-size: 13px; cursor: pointer; color: var(--txt2); font-family: inherit; }
+.btn-save { background: var(--blue); border: none; padding: 7px 16px; border-radius: var(--rad-md); font-size: 13px; cursor: pointer; color: #fff; font-family: inherit; }
+.right-actions { display: flex; gap: 8px; }
+
+/* ── confirm dialog ── */
+.confirm-bg {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  z-index: 300; align-items: center; justify-content: center;
+}
+.confirm-bg.open { display: flex; }
+.confirm-box {
+  background: var(--bg1); border: 0.5px solid var(--bdr1);
+  border-radius: var(--rad-lg); padding: 1.5rem; width: 300px; max-width: 92vw; text-align: center;
+}
+.confirm-box p { font-size: 14px; color: var(--txt1); margin-bottom: 1.25rem; line-height: 1.5; }
+.confirm-actions { display: flex; gap: 8px; justify-content: center; }
+.btn-confirm-del { background: var(--red); border: none; padding: 8px 20px; border-radius: var(--rad-md); font-size: 13px; cursor: pointer; color: #fff; font-family: inherit; }
+.btn-confirm-cancel { background: transparent; border: 0.5px solid var(--bdr2); padding: 8px 20px; border-radius: var(--rad-md); font-size: 13px; cursor: pointer; color: var(--txt2); font-family: inherit; }
+
+/* online pill */
+.who-pill {
+  font-size: 11px; padding: 4px 10px; border-radius: 20px;
+  background: var(--bg1); border: 0.5px solid var(--bdr1); color: var(--txt2);
+}
+
+/* legend */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 1.25rem; padding-top: 1rem; border-top: 0.5px solid var(--bdr1); }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--txt2); }
+
+/* loader */
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--bdr2); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 720px) { .columns { grid-template-columns: 1fr 1fr; } .stats-row { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .columns { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN ════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <h1>ทีม KPI</h1>
+    <p>กรุณาเลือกชื่อของคุณเพื่อเข้าใช้งานบอร์ด</p>
+    <select id="login-member">
+      <option value="">— เลือกชื่อสมาชิก —</option>
+      <option value="me">ยุทธศักดิ์ (หัวหน้าทีม)</option>
+      <option value="A">อานนท์</option>
+      <option value="B">บุษบา</option>
+      <option value="C">จิราภา</option>
+      <option value="D">ดำรงค์</option>
+      <option value="E">เอื้องฟ้า</option>
+      <option value="F">ฝน</option>
+    </select>
+    <button class="btn-primary" onclick="doLogin()">เข้าสู่บอร์ด</button>
+    <div class="login-error" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ════ MAIN BOARD ════ -->
+<div id="main-screen">
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <h1>แผนการทำงานทีม KPI</h1>
+      <div class="sub" id="current-user-label"></div>
+    </div>
+    <div class="top-bar-right">
+      <div id="sync-badge" class="sync-badge"><div class="sync-dot"></div><span id="sync-text">กำลังโหลด…</span></div>
+      <div id="online-list" class="who-pill"></div>
+      <button class="btn-cancel" style="font-size:12px;padding:5px 12px" onclick="doLogout()">ออกจากระบบ</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterBy('all',this)">ทั้งหมด</button>
+    <button class="filter-btn" onclick="filterBy('me',this)">ของฉัน</button>
+    <button class="filter-btn" onclick="filterBy('high',this)">ด่วน</button>
+    <button class="filter-btn" onclick="filterBy('this-week',this)">สัปดาห์นี้</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">งานทั้งหมด</div><div class="stat-num" id="s-total">—</div></div>
+    <div class="stat-card"><div class="stat-label">กำลังดำเนินการ</div><div class="stat-num sn-blue" id="s-inprog">—</div></div>
+    <div class="stat-card"><div class="stat-label">รอตรวจสอบ</div><div class="stat-num sn-amb" id="s-review">—</div></div>
+    <div class="stat-card"><div class="stat-label">เสร็จสิ้น</div><div class="stat-num sn-grn" id="s-done">—</div></div>
+  </div>
+
+  <div class="columns" id="board"></div>
+
+  <div class="legend">
+    <div class="leg-item"><div class="dot p-high"></div>ด่วนสูง</div>
+    <div class="leg-item"><div class="dot p-mid"></div>ปานกลาง</div>
+    <div class="leg-item"><div class="dot p-low"></div>ต่ำ</div>
+    <div class="leg-item"><div class="av av-me" style="width:18px;height:18px;font-size:9px">ยท</div>หัวหน้าทีม</div>
+  </div>
+</div>
+
+<!-- ════ CONFIRM DELETE ════ -->
+<div class="confirm-bg" id="confirm-dialog">
+  <div class="confirm-box">
+    <p>ยืนยันการลบงานนี้?<br><span style="font-size:12px;color:var(--txt2)">ไม่สามารถกู้คืนได้</span></p>
+    <div class="confirm-actions">
+      <button class="btn-confirm-cancel" onclick="closeConfirm()">ยกเลิก</button>
+      <button class="btn-confirm-del" onclick="confirmDelete()">ลบงาน</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL ════ -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2 id="modal-title">เพิ่มงานใหม่</h2>
+    <label>ชื่องาน</label>
+    <input type="text" id="f-title" placeholder="ระบุชื่องาน…" />
+    <label>หมวดหมู่</label>
+    <select id="f-cat">
+      <option value="kpi">KPI Design</option>
+      <option value="data">Data & Analysis</option>
+      <option value="report">Reporting</option>
+      <option value="align">Alignment</option>
+      <option value="train">Training</option>
+    </select>
+    <label>ผู้รับผิดชอบ</label>
+    <select id="f-owner">
+      <option value="me">ยุทธศักดิ์ (หัวหน้า)</option>
+      <option value="A">อานนท์</option>
+      <option value="B">บุษบา</option>
+      <option value="C">จิราภา</option>
+      <option value="D">ดำรงค์</option>
+      <option value="E">เอื้องฟ้า</option>
+      <option value="F">ฝน</option>
+    </select>
+    <label>ความสำคัญ</label>
+    <select id="f-priority">
+      <option value="high">ด่วนสูง</option>
+      <option value="mid">ปานกลาง</option>
+      <option value="low">ต่ำ</option>
+    </select>
+    <label>กำหนดส่ง</label>
+    <input type="date" id="f-due" />
+    <label>สถานะ</label>
+    <select id="f-col">
+      <option value="todo">รอดำเนินการ</option>
+      <option value="inprog">กำลังดำเนินการ</option>
+      <option value="review">รอตรวจสอบ</option>
+      <option value="done">เสร็จสิ้น</option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn-del" id="btn-del" style="display:none" onclick="deleteTask()">ลบงาน</button>
+      <div class="right-actions">
+        <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+        <button class="btn-save" onclick="saveTask()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   CONFIG
+══════════════════════════════════════════════ */
+const STORAGE_KEY   = 'kpi_board_tasks_v1';
+const PRESENCE_KEY  = 'kpi_board_presence_v1';
+const POLL_INTERVAL = 8000; // ms
+
+const COLS = [
+  { id:'todo',   label:'รอดำเนินการ' },
+  { id:'inprog', label:'กำลังดำเนินการ' },
+  { id:'review', label:'รอตรวจสอบ' },
+  { id:'done',   label:'เสร็จสิ้น' }
+];
+
+const MEMBERS = {
+  me: { initials:'ยท', cls:'av-me', name:'ยุทธศักดิ์' },
+  A:  { initials:'อน', cls:'av-A',  name:'อานนท์'    },
+  B:  { initials:'บษ', cls:'av-B',  name:'บุษบา'     },
+  C:  { initials:'จภ', cls:'av-C',  name:'จิราภา'    },
+  D:  { initials:'ดร', cls:'av-D',  name:'ดำรงค์'    },
+  E:  { initials:'อฟ', cls:'av-E',  name:'เอื้องฟ้า' },
+  F:  { initials:'ฝน', cls:'av-F',  name:'ฝน'        }
+};
+
+const CATS = {
+  kpi:    { label:'KPI Design',      cls:'t-blue' },
+  data:   { label:'Data & Analysis', cls:'t-teal' },
+  report: { label:'Reporting',       cls:'t-amb'  },
+  align:  { label:'Alignment',       cls:'t-pur'  },
+  train:  { label:'Training',        cls:'t-cor'  }
+};
+
+const DEFAULT_TASKS = [
+  { id:'t1',  title:'กำหนดกรอบ KPI ระดับองค์กร',       cat:'kpi',    owner:'me', priority:'high', due:'2025-04-10', col:'inprog' },
+  { id:'t2',  title:'รวบรวมข้อมูล Baseline แต่ละแผนก', cat:'data',   owner:'A',  priority:'high', due:'2025-04-08', col:'inprog' },
+  { id:'t3',  title:'ออกแบบ Dashboard รายงานผล KPI',    cat:'report', owner:'B',  priority:'mid',  due:'2025-04-20', col:'todo'   },
+  { id:'t4',  title:'ประชุม Alignment กับผู้บริหาร',    cat:'align',  owner:'me', priority:'high', due:'2025-04-05', col:'review' },
+  { id:'t5',  title:'Workshop ทำความเข้าใจ KPI ทีม',    cat:'train',  owner:'C',  priority:'mid',  due:'2025-04-15', col:'todo'   },
+  { id:'t6',  title:'กำหนด KPI แผนก HR',                cat:'kpi',    owner:'D',  priority:'mid',  due:'2025-04-18', col:'todo'   },
+  { id:'t7',  title:'กำหนด KPI แผนก Sales',             cat:'kpi',    owner:'E',  priority:'mid',  due:'2025-04-18', col:'todo'   },
+  { id:'t8',  title:'ทบทวน Template รายงานรายเดือน',    cat:'report', owner:'F',  priority:'low',  due:'2025-04-25', col:'todo'   },
+  { id:'t9',  title:'จัดทำ Data Dictionary KPI',         cat:'data',   owner:'A',  priority:'low',  due:'2025-04-28', col:'todo'   },
+  { id:'t10', title:'ประเมินผล KPI ไตรมาสที่แล้ว',      cat:'data',   owner:'me', priority:'high', due:'2025-03-31', col:'done'   },
+  { id:'t11', title:'กำหนดโครงสร้างทีม KPI',            cat:'align',  owner:'me', priority:'high', due:'2025-03-28', col:'done'   },
+  { id:'t12', title:'นำเสนอแผนงาน Q2 ต่อ CEO',          cat:'align',  owner:'me', priority:'high', due:'2025-04-12', col:'review' }
+];
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let tasks = [];
+let currentUser = null;
+let activeFilter = 'all';
+let editingId = null;
+let pollTimer = null;
+
+/* ══════════════════════════════════════════════
+   STORAGE HELPERS  (window.storage API)
+══════════════════════════════════════════════ */
+async function loadTasks() {
+  try {
+    const res = await window.storage.get(STORAGE_KEY, true); // shared=true
+    if (res && res.value) {
+      tasks = JSON.parse(res.value);
+    } else {
+      tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+      await saveTasks(false); // save defaults
+    }
+  } catch {
+    tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  }
+}
+
+async function saveTasks(silent = true) {
+  setSyncState('syncing');
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(tasks), true);
+    setSyncState('ok');
+  } catch {
+    setSyncState('ok');
+  }
+}
+
+async function loadPresence() {
+  try {
+    const res = await window.storage.get(PRESENCE_KEY, true);
+    return res ? JSON.parse(res.value) : {};
+  } catch { return {}; }
+}
+
+async function updatePresence() {
+  try {
+    const presence = await loadPresence();
+    presence[currentUser] = Date.now();
+    // clean stale (>30s)
+    const cutoff = Date.now() - 30000;
+    for (const k in presence) { if (presence[k] < cutoff) delete presence[k]; }
+    await window.storage.set(PRESENCE_KEY, JSON.stringify(presence), true);
+    renderOnline(presence);
+  } catch {}
+}
+
+async function clearPresence() {
+  try {
+    const presence = await loadPresence();
+    delete presence[currentUser];
+    await window.storage.set(PRESENCE_KEY, JSON.stringify(presence), true);
+  } catch {}
+}
+
+/* ══════════════════════════════════════════════
+   POLL LOOP
+══════════════════════════════════════════════ */
+async function poll() {
+  await loadTasks();
+  renderBoard();
+  await updatePresence();
+}
+
+function startPoll() {
+  poll();
+  pollTimer = setInterval(poll, POLL_INTERVAL);
+}
+function stopPoll() { clearInterval(pollTimer); }
+
+/* ══════════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════════ */
+function doLogin() {
+  const sel = document.getElementById('login-member').value;
+  if (!sel) { document.getElementById('login-err').textContent = 'กรุณาเลือกชื่อของคุณ'; return; }
+  currentUser = sel;
+  sessionStorage.setItem('kpi_user', sel);
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-screen').style.display = 'block';
+  document.getElementById('current-user-label').textContent =
+    'เข้าสู่ระบบในฐานะ: ' + MEMBERS[sel].name;
+  startPoll();
+}
+
+function doLogout() {
+  clearPresence();
+  stopPoll();
+  currentUser = null;
+  sessionStorage.removeItem('kpi_user');
+  document.getElementById('main-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+/* ══════════════════════════════════════════════
+   UI HELPERS
+══════════════════════════════════════════════ */
+function setSyncState(state) {
+  const badge = document.getElementById('sync-badge');
+  const text  = document.getElementById('sync-text');
+  badge.className = 'sync-badge' + (state === 'syncing' ? ' syncing' : '');
+  text.textContent = state === 'syncing' ? 'กำลังซิงก์…' : 'ซิงก์แล้ว';
+}
+
+function renderOnline(presence) {
+  const names = Object.keys(presence).map(k => MEMBERS[k]?.name || k);
+  const el = document.getElementById('online-list');
+  el.textContent = names.length ? 'ออนไลน์: ' + names.join(', ') : '';
+}
+
+function filterTasks(list) {
+  const today   = new Date().toISOString().slice(0,10);
+  const weekEnd = new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+  if (activeFilter === 'me')        return list.filter(t => t.owner === currentUser);
+  if (activeFilter === 'high')      return list.filter(t => t.priority === 'high');
+  if (activeFilter === 'this-week') return list.filter(t => t.due >= today && t.due <= weekEnd);
+  return list;
+}
+
+function filterBy(type, btn) {
+  activeFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBoard();
+}
+
+/* ══════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════ */
+function renderBoard() {
+  const board    = document.getElementById('board');
+  const filtered = filterTasks(tasks);
+  board.innerHTML = '';
+
+  COLS.forEach(col => {
+    const ct = filtered.filter(t => t.col === col.id);
+    const div = document.createElement('div');
+    div.className = 'col';
+    div.innerHTML = `<div class="col-hdr">${col.label}<span class="badge">${ct.length}</span></div>`;
+
+    ct.forEach(t => {
+      const m = MEMBERS[t.owner] || MEMBERS['me'];
+      const c = CATS[t.cat] || CATS['kpi'];
+      const today   = new Date().toISOString().slice(0,10);
+      const overdue = t.due && t.due < today && t.col !== 'done';
+      div.innerHTML += `
+        <div class="task-card" onclick="openEdit('${t.id}')">
+          <div class="task-title">${esc(t.title)}</div>
+          <div class="task-meta">
+            <div class="dot p-${t.priority}"></div>
+            <span class="tag ${c.cls}">${c.label}</span>
+            <div class="assignee"><div class="av ${m.cls}">${m.initials}</div></div>
+          </div>
+          ${t.due ? `<div class="due-label ${overdue?'overdue':''}">${overdue?'⚠ ':''}${t.due}</div>` : ''}
+        </div>`;
+    });
+
+    div.innerHTML += `<button class="add-btn" onclick="openAdd('${col.id}')">+ เพิ่มงาน</button>`;
+    board.appendChild(div);
+  });
+
+  document.getElementById('s-total').textContent  = filtered.length;
+  document.getElementById('s-inprog').textContent = filtered.filter(t=>t.col==='inprog').length;
+  document.getElementById('s-review').textContent = filtered.filter(t=>t.col==='review').length;
+  document.getElementById('s-done').textContent   = filtered.filter(t=>t.col==='done').length;
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ══════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════ */
+function openAdd(colId) {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'เพิ่มงานใหม่';
+  document.getElementById('f-title').value    = '';
+  document.getElementById('f-cat').value      = 'kpi';
+  document.getElementById('f-owner').value    = currentUser || 'me';
+  document.getElementById('f-priority').value = 'mid';
+  document.getElementById('f-due').value      = '';
+  document.getElementById('f-col').value      = colId;
+  document.getElementById('btn-del').style.display = 'none';
+  document.getElementById('modal').classList.add('open');
+}
+
+function openEdit(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'แก้ไขงาน';
+  document.getElementById('f-title').value    = t.title;
+  document.getElementById('f-cat').value      = t.cat;
+  document.getElementById('f-owner').value    = t.owner;
+  document.getElementById('f-priority').value = t.priority;
+  document.getElementById('f-due').value      = t.due || '';
+  document.getElementById('f-col').value      = t.col;
+  document.getElementById('btn-del').style.display = 'block';
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+async function saveTask() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { document.getElementById('f-title').focus(); return; }
+  const data = {
+    title,
+    cat:      document.getElementById('f-cat').value,
+    owner:    document.getElementById('f-owner').value,
+    priority: document.getElementById('f-priority').value,
+    due:      document.getElementById('f-due').value,
+    col:      document.getElementById('f-col').value
+  };
+  if (editingId) {
+    const idx = tasks.findIndex(t => t.id === editingId);
+    if (idx !== -1) tasks[idx] = { ...tasks[idx], ...data };
+  } else {
+    tasks.push({ id: 't' + Date.now(), ...data });
+  }
+  closeModal();
+  renderBoard();
+  await saveTasks();
+}
+
+function deleteTask() {
+  if (!editingId) return;
+  document.getElementById('confirm-dialog').classList.add('open');
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-dialog').classList.remove('open');
+}
+
+async function confirmDelete() {
+  closeConfirm();
+  tasks = tasks.filter(t => t.id !== editingId);
+  editingId = null;
+  closeModal();
+  renderBoard();
+  await saveTasks();
+}
+
+document.getElementById('confirm-dialog').addEventListener('click', e => {
+  if (e.target === document.getElementById('confirm-dialog')) closeConfirm();
+});
+
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+/* ══════════════════════════════════════════════
+   BOOT — auto-login from session
+══════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = sessionStorage.getItem('kpi_user');
+  if (saved) {
+    document.getElementById('login-member').value = saved;
+    doLogin();
+  }
+});
+
+window.addEventListener('beforeunload', () => clearPresence());
+</script>
+</body>
+</html>
